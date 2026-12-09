@@ -41,12 +41,34 @@ struct ModeSelMem {
 
 /* Because we're using 16-bit offsets to refer to other nodes those arrays
  * are placed in a struct to ensure they're consecutive in memory. */
-static struct {
+struct IntraEdgeNodes {
     EdgeBranch branch_sb128[1 + 4 + 16 + 64];
     EdgeTip tip_sb128[256];
     EdgeBranch branch_sb64[1 + 4 + 16];
     EdgeTip tip_sb64[64];
-} ALIGN(nodes, 16);
+};
+
+#if DAV1D_HIRAV
+#include "hirav/tables/sizes.h"
+_Static_assert(sizeof(struct IntraEdgeNodes) == DAV1D_HIRAV_EDGE_BYTES, "hirav/tables/intra_edge.inc: made for another layout");
+/* Hira-V (README.hira-v.md, "Pure"): the tree made at build time
+ * (hirav/gen_tables.c), read-only data */
+static const union {
+    uint8_t bytes[sizeof(struct IntraEdgeNodes)];
+    struct IntraEdgeNodes n;
+} ALIGN(nodes_bytes, 16) = { {
+#include "hirav/tables/intra_edge.inc"
+} };
+#define nodes (nodes_bytes.n)
+
+const EdgeNode *const dav1d_intra_edge_tree[2] = {
+    (const EdgeNode*)nodes.branch_sb128, (const EdgeNode*)nodes.branch_sb64
+};
+
+COLD void dav1d_init_intra_edge_tree(void) {
+}
+#else
+static struct IntraEdgeNodes ALIGN(nodes, 16);
 
 const EdgeNode *dav1d_intra_edge_tree[2] = {
     (EdgeNode*)nodes.branch_sb128, (EdgeNode*)nodes.branch_sb64
@@ -146,3 +168,4 @@ COLD void dav1d_init_intra_edge_tree(void) {
     assert(mem.nwc[BL_32X32] == &nodes.branch_sb64[1 + 4 + 16]);
     assert(mem.nt == &nodes.tip_sb64[64]);
 }
+#endif /* DAV1D_HIRAV */

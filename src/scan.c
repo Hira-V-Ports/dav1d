@@ -301,6 +301,14 @@ const uint16_t *const dav1d_scans[N_RECT_TX_SIZES] = {
     [RTX_64X16] = scan_32x16,
 };
 
+#if DAV1D_HIRAV
+/* Hira-V (README.hira-v.md, "Pure"): the tables made at build time
+ * (hirav/gen_tables.c), read-only data */
+#include "hirav/tables/scan.inc"
+
+COLD void dav1d_init_last_nonzero_col_from_eob_tables(void) {
+}
+#else
 static uint8_t last_nonzero_col_from_eob_4x4[16];
 static uint8_t last_nonzero_col_from_eob_8x8[64];
 static uint8_t last_nonzero_col_from_eob_16x16[256];
@@ -351,6 +359,8 @@ COLD void dav1d_init_last_nonzero_col_from_eob_tables(void) {
     static pthread_once_t initted = PTHREAD_ONCE_INIT;
     pthread_once(&initted, init_internal);
 }
+
+#endif /* DAV1D_HIRAV */
 
 const uint8_t *const dav1d_last_nonzero_col_from_eob[N_RECT_TX_SIZES] = {
     [ TX_4X4  ] = last_nonzero_col_from_eob_4x4,

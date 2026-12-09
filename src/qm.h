@@ -30,7 +30,11 @@
 
 #include "src/levels.h"
 
+#if DAV1D_HIRAV
+EXTERN const uint8_t *const dav1d_qm_tbl[16][2][N_RECT_TX_SIZES];
+#else
 EXTERN const uint8_t *dav1d_qm_tbl[16][2][N_RECT_TX_SIZES];
+#endif
 
 void dav1d_init_qm_tables(void);
 

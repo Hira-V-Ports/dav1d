@@ -4679,6 +4679,31 @@ static const uint8_t qm_tbl_32x32[15][2][1024] = {
 };
 
 
+#if DAV1D_HIRAV
+/* Hira-V (README.hira-v.md, "Pure"): the table made at compile time, as
+ * dav1d_init_qm_tables() would make it, so that it is read-only data. */
+#define QM_ENTRY(i, j) { \
+    [RTX_4X8  ] = qm_tbl_8x4[i][j],   [RTX_8X4  ] = qm_tbl_4x8[i][j], \
+    [RTX_4X16 ] = qm_tbl_16x4[i][j],  [RTX_16X4 ] = qm_tbl_4x16[i][j], \
+    [RTX_8X16 ] = qm_tbl_16x8[i][j],  [RTX_16X8 ] = qm_tbl_8x16[i][j], \
+    [RTX_8X32 ] = qm_tbl_32x8[i][j],  [RTX_32X8 ] = qm_tbl_8x32[i][j], \
+    [RTX_16X32] = qm_tbl_32x16[i][j], [RTX_32X16] = qm_tbl_16x32[i][j], \
+    [ TX_4X4  ] = qm_tbl_4x4[i][j],   [ TX_8X8  ] = qm_tbl_8x8[i][j], \
+    [ TX_16X16] = qm_tbl_16x16[i][j], [ TX_32X32] = qm_tbl_32x32[i][j], \
+    [ TX_64X64] = qm_tbl_32x32[i][j], [RTX_64X32] = qm_tbl_32x32[i][j], \
+    [RTX_64X16] = qm_tbl_16x32[i][j], [RTX_32X64] = qm_tbl_32x32[i][j], \
+    [RTX_16X64] = qm_tbl_32x16[i][j] }
+#define QM_LEVEL(i) { QM_ENTRY(i, 0), QM_ENTRY(i, 1) }
+const uint8_t *const dav1d_qm_tbl[16][2][N_RECT_TX_SIZES] = {
+    QM_LEVEL(0), QM_LEVEL(1), QM_LEVEL(2), QM_LEVEL(3), QM_LEVEL(4),
+    QM_LEVEL(5), QM_LEVEL(6), QM_LEVEL(7), QM_LEVEL(8), QM_LEVEL(9),
+    QM_LEVEL(10), QM_LEVEL(11), QM_LEVEL(12), QM_LEVEL(13), QM_LEVEL(14),
+    /* dav1d_qm_tbl[15][*][*] == NULL */
+};
+
+COLD void dav1d_init_qm_tables(void) {
+}
+#else
 const uint8_t *dav1d_qm_tbl[16][2][N_RECT_TX_SIZES];
 
 COLD void dav1d_init_qm_tables(void) {
@@ -4713,3 +4738,4 @@ COLD void dav1d_init_qm_tables(void) {
 
     // dav1d_qm_tbl[15][*][*] == NULL
 }
+#endif

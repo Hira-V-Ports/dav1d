@@ -83,6 +83,16 @@ static const wedge_code_type wedge_codebook_16_heqw[16] = {
     { WEDGE_OBLIQUE117, 2, 4 }, { WEDGE_OBLIQUE117, 6, 4 },
 };
 
+#if DAV1D_HIRAV
+#include "hirav/tables/sizes.h"
+_Static_assert(sizeof(Dav1dMasks) == DAV1D_HIRAV_MASKS_BYTES, "hirav/tables/wedge.inc: made for another layout");
+const Dav1dHiravMasks dav1d_hirav_masks = { {
+#include "hirav/tables/wedge.inc"
+} };
+
+COLD void dav1d_init_ii_wedge_masks(void) {
+}
+#else
 Dav1dMasks dav1d_masks;
 
 static void insert_border(uint8_t *const dst, const uint8_t *const src,
@@ -297,3 +307,4 @@ COLD void dav1d_init_ii_wedge_masks(void) {
         ASSIGN_NONDC_II_OFFSET(BS_8x8,    8,  8,  4,  8,  4,  4);
     }
 }
+#endif /* DAV1D_HIRAV */

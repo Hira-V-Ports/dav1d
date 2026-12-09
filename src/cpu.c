@@ -57,8 +57,25 @@
 #include <sys/auxv.h>
 #endif
 
+#if DAV1D_HIRAV
+#include <stddef.h>
+/* Hira-V: a library shared by every process has nothing writable of its own;
+ * the embedder keeps a block per process by key (its own function, named by
+ * DAV1D_PROCESS_STATE_FN: zeroed, `init` run on it, the same block ever after) */
+void *DAV1D_PROCESS_STATE_FN(const void *key, size_t bytes, void (*init)(void *));
+static const char cpu_state_key;
+static void cpu_state_init(void *const p) {
+    unsigned *const s = p;
+    s[0] = 0U;
+    s[1] = ~0U;
+}
+unsigned *dav1d_hirav_cpu_state(void) {
+    return DAV1D_PROCESS_STATE_FN(&cpu_state_key, 2 * sizeof(unsigned), cpu_state_init);
+}
+#else
 unsigned dav1d_cpu_flags = 0U;
 unsigned dav1d_cpu_flags_mask = ~0U;
+#endif
 
 COLD void dav1d_init_cpu(void) {
 #if HAVE_ASM && !__has_feature(memory_sanitizer)

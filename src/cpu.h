@@ -47,8 +47,16 @@
 #include "src/x86/cpu.h"
 #endif
 
+#if DAV1D_HIRAV
+/* Hira-V (README.hira-v.md, "Pure"): the flags and their mask are the
+ * process's, in a block the embedder keeps per process (cpu.c) */
+unsigned *dav1d_hirav_cpu_state(void);
+#define dav1d_cpu_flags (dav1d_hirav_cpu_state()[0])
+#define dav1d_cpu_flags_mask (dav1d_hirav_cpu_state()[1])
+#else
 EXTERN unsigned dav1d_cpu_flags;
 EXTERN unsigned dav1d_cpu_flags_mask;
+#endif
 
 void dav1d_init_cpu(void);
 DAV1D_API void dav1d_set_cpu_flags_mask(unsigned mask);

@@ -89,7 +89,18 @@ typedef struct {
     ((const uint8_t*)((uintptr_t)&dav1d_masks + \
     (size_t)dav1d_masks.offsets[c][(bs)-BS_32x32].wedge[sign][idx] * 8))
 
+#if DAV1D_HIRAV
+/* Hira-V (README.hira-v.md, "Pure"): the masks made at build time
+ * (hirav/gen_tables.c), read-only data */
+typedef union {
+    uint8_t bytes[sizeof(Dav1dMasks)];
+    Dav1dMasks m;
+} Dav1dHiravMasks;
+EXTERN const Dav1dHiravMasks dav1d_hirav_masks;
+#define dav1d_masks (dav1d_hirav_masks.m)
+#else
 EXTERN Dav1dMasks dav1d_masks;
+#endif
 
 void dav1d_init_ii_wedge_masks(void);
 

@@ -138,8 +138,14 @@ COLD int dav1d_get_frame_delay(const Dav1dSettings *const s) {
 }
 
 COLD int dav1d_open(Dav1dContext **const c_out, const Dav1dSettings *const s) {
+#if DAV1D_HIRAV
+    /* Hira-V: the tables are constants and the cpu flags the process's
+     * (README.hira-v.md, "Pure"): nothing to do once, and no once to keep */
+    init_internal();
+#else
     static pthread_once_t initted = PTHREAD_ONCE_INIT;
     pthread_once(&initted, init_internal);
+#endif
 
     validate_input_or_ret(c_out != NULL, DAV1D_ERR(EINVAL));
     validate_input_or_ret(s != NULL, DAV1D_ERR(EINVAL));

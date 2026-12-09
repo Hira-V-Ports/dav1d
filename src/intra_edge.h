@@ -66,7 +66,11 @@ typedef struct EdgeBranch {
 } EdgeBranch;
 
 /* Tree to keep track of which edges are available. */
+#if DAV1D_HIRAV
+EXTERN const EdgeNode *const dav1d_intra_edge_tree[2 /* BL_128X128, BL_64X64 */];
+#else
 EXTERN const EdgeNode *dav1d_intra_edge_tree[2 /* BL_128X128, BL_64X64 */];
+#endif
 
 void dav1d_init_intra_edge_tree(void);
 

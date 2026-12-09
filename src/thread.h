@@ -28,7 +28,12 @@
 #ifndef DAV1D_SRC_THREAD_H
 #define DAV1D_SRC_THREAD_H
 
-#if defined(_WIN32)
+#if DAV1D_HIRAV
+
+/* Hira-V's threads (hirav/include/hirav_thread.h, README.hira-v.md) */
+#include "hirav_thread.h"
+
+#elif defined(_WIN32)
 
 #include <limits.h>
 #include <windows.h>

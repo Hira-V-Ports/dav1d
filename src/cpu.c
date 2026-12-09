@@ -139,6 +139,9 @@ COLD unsigned long dav1d_getauxval(unsigned long type) {
     if (ret != 0)
         errno = ret;
     return aux;
+#elif DAV1D_HIRAV
+    (void)type;
+    return 0;   /* Hira-V: no auxiliary vector, and no errno (a shared library has nothing writable) */
 #else
     errno = ENOSYS;
     return 0;

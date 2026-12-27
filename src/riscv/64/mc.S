@@ -28,6 +28,15 @@
 
 #include "src/riscv/asm.S"
 
+/* Hira-V (README.hira-v.md): the build's binary checks read exemptions marked in the source (Hira-V's
+ * hv_check.h, on the include path of its RVV builds, DAV1D_HIRAV_ASM); elsewhere the marks are nothing. */
+#ifdef DAV1D_HIRAV_ASM
+#include <hv_check.h>
+#else
+#define HV_CHECK_ALLOW_BEGIN(rule, reason)
+#define HV_CHECK_ALLOW_END(rule)
+#endif
+
 function blend_vl512_8bpc_rvv, export=1, ext=zbb
   srai t0, a3, 3
   ctz t0, t0
@@ -1176,6 +1185,10 @@ endfunc
 .macro filter_fn type, htap, vtap, dst, d_strd, src, s_strd, w, h, chunk_w, hfilter_v, vfilter_v
 
 function \type\()_\htap\()_\vtap\()_rvv, ext="v,zba,zbb"
+// Hira-V: these functions call their filter_row helpers with jal under a private convention -- the helpers
+// keep the arguments and loop counters in caller-saved registers (a2-a6, t5, t6) alive -- which Hira-V's
+// rv.call-clobber-reliance rightly reports; the helpers are local and never patched or replaced alone.
+HV_CHECK_ALLOW_BEGIN(rv.call-clobber-reliance, "dav1d filter_fn: its local filter_row helpers keep caller-saved registers by private convention")
   addi sp, sp, -16
   sd ra, 8(sp)
 
@@ -1408,6 +1421,7 @@ function \type\()_\htap\()_\vtap\()_rvv, ext="v,zba,zbb"
   addi sp, sp, 16
 
   ret
+HV_CHECK_ALLOW_END(rv.call-clobber-reliance)
 endfunc
 
 .endm

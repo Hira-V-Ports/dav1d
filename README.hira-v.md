@@ -46,6 +46,15 @@ decoder (Hira-V's `av1::Threads`); mutexes and condition variables are futex wor
 execute a vector instruction -- on Hira-V that pins the process to the kind of hart it is on, and the embedder pins it
 deliberately first. Hira-V builds the assembly only for RVV 1.0 machines.
 
+**The build's binary checks** (Hira-V's `docs/Checks.md`): Hira-V judges every image it links, this library's
+too. One rule meets a deliberate choice of dav1d's here: `src/riscv/64/mc.S`'s `filter_fn` functions (the 26
+`put_`/`prep_*tap_*tap_rvv` 8-bit motion-compensation filters) call their local `filter_row` helpers with `jal` and
+rely on them keeping caller-saved registers (a2-a6, t5, t6), a private convention. Hira-V's
+`rv.call-clobber-reliance` reports that (it guards code a patched callee could break); the helpers are local, never
+patched alone, so the range is exempted in the source, rule and reason given (`HV_CHECK_ALLOW_BEGIN`/`_END` from
+Hira-V's `hv_check.h`, on the include path only of Hira-V's RVV builds, `DAV1D_HIRAV_ASM`; elsewhere the marks are
+empty).
+
 ## A repository of its own
 
 This folder is a submodule of Hira-V from a fork of dav1d (branch `hirav`), as `software/ports/libjxl` is.
